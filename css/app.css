@@ -93,6 +93,9 @@ a.cell{color:inherit;text-decoration:none}
 .claim{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Outfit,system-ui,sans-serif;font-weight:800;
   font-size:clamp(1.3rem,5.6vw,1.75rem);line-height:1.25;padding:0 4px;overflow-wrap:anywhere}
 .claim .nm{color:var(--teal2)}
+/* „Stimmt das?“ über der Behauptung (wie in der iPhone-App) – feste Größe, fitClaims verkleinert nur den Satz */
+.claim{flex-direction:column;gap:6px}
+.claim-q{font-size:.78rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--teal2)}
 .stamp{position:absolute;top:20px;z-index:3;font-family:Outfit,system-ui,sans-serif;font-weight:900;font-size:2rem;letter-spacing:.08em;padding:.02em .4em;
   border:5px solid;border-radius:14px;opacity:0;pointer-events:none;background:rgba(0,0,0,.25)}
 .stamp.hit{left:20px;color:var(--hit2);border-color:var(--hit);transform:rotate(-16deg)}
@@ -178,6 +181,8 @@ html.ios .vol-game input,html.ios .vol-game #volVal{display:none}
 .ask{width:min(360px,calc(100vw - 32px));margin:auto;padding:22px 20px 18px;border-radius:24px;text-align:center;
   background:rgba(var(--surf),.98);color:var(--text);border:1px solid var(--line)}
 .ask::backdrop{background:rgba(0,0,0,.55)}
+.ask h3{margin:0 0 6px;font-size:1.15rem;font-weight:800}
+.ask h3:not(.hidden)+p{font-weight:500;color:var(--muted)}
 .ask p{margin:0 0 18px;font-size:1.05rem;font-weight:700;line-height:1.4}
 .ask-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ask-btns button{padding:.8em 1em;font-size:1rem}

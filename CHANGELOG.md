@@ -1,5 +1,10 @@
 # Neuerungen
 
+## 1.0.31 – 28.11.2026
+- Karte klarer: „Stimmt das?“ über der Behauptung, die Behauptung als ganzer Satz („Dieser Song heißt …“), „Welcher Song?“ statt „? ? ?“
+- Schon gespielte Tägliche Challenge zeigt zuerst dein Ergebnis – „Nochmal spielen“ zählt nirgends (keine Statistik, Erfolge oder Rekorde)
+- Beenden fragt immer erst nach, auch während des Countdowns
+
 ## 1.0.30 – 28.11.2026
 - Töne und Vibration stellst du jetzt einmal in der Jukebox ein – für alle Spiele
 

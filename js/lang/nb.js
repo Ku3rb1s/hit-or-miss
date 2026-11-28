@@ -220,5 +220,14 @@
     "Challenge-Archiv": "Utfordringsarkiv",
     "Die letzten 30 Tage. Verpasste kannst du nachspielen – sie zählen nicht zur Serie.": "De siste 30 dagene. Du kan spille dem du gikk glipp av – de teller ikke med i rekken.",
     "noch nicht gespielt": "ikke spilt ennå",
+    // Karte „Stimmt das?“, Ergebnis der Tages-Challenge, Rückfrage beim Beenden (wie die iPhone-App)
+    "Stimmt das?": "Stemmer det?",
+    "Dieser Song": "Denne sangen",
+    "Welcher Song?": "Hvilken sang?",
+    "Nochmal spielen (zählt nicht)": "Spill igjen (teller ikke)",
+    "Runde beenden?": "Avslutte runden?",
+    "Weiterspielen": "Fortsett",
+    "Die Challenge zählt dann mit dem jetzigen Stand.": "Utfordringen teller med nåværende poeng.",
+    "Sie wird nicht gewertet.": "Den telles ikke.",
   }
 };

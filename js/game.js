@@ -2,7 +2,7 @@
    Ein Song läuft, dazu eine Behauptung (js/claims.js). Wisch nach rechts = stimmt (Hit), nach links = stimmt nicht (Miss).
    Modi: 60 Sekunden (Fehler kosten 3 s), Sudden Death (5 s pro Karte, ein Fehler beendet die Runde), Entspannt (ohne Zeit, 20 Karten),
    Tägliche Challenge (60 Sekunden, gleiche Karten für alle am selben Tag – Tag nach deutscher Zeit). Konzept: KONZEPT.md */
-const APP_VERSION = '1.0.30', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.0.31', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 // Eigene Version für data/tracks.json – nur erhöhen, wenn sich die Songdaten geändert haben (scripts/build-data.js)
 const DATA_V = 'd8';
 const $ = s => document.querySelector(s);
@@ -180,6 +180,8 @@ function claimHtml(c) {
   }
   return '';
 }
+// Auf der Karte als ganzer Satz („Dieser Song heißt …“) – so ist klar, worum es geht (wie in der iPhone-App)
+const claimSentence = c => tx('Dieser Song') + ' ' + claimHtml(c);
 // Die Wahrheit – für die Zeile nach einem Fehler und für die Auflösung
 function factHtml(c) {
   const s = c.s;
@@ -264,15 +266,15 @@ function advance() {
    Karte grün (Hit) bzw. rot (Miss), ein Stempel erscheint, die Karte darunter rückt nach. */
 function cardHtml(c, kind = 'top', anim = '') {
   const s = c.s, img = cover(s, 250);
-  const title = c.hide === 't' ? '<span class="qm">? ? ?</span>' : esc(s.T);
-  const artist = c.hide === 'a' ? `<span class="qm">${tx('Wer ist das?')}</span>` : esc(s.A);
+  const title = c.hide === 't' ? `<span class="qm" data-q="t">${tx('Welcher Song?')}</span>` : esc(s.T);
+  const artist = c.hide === 'a' ? `<span class="qm" data-q="a">${tx('Wer ist das?')}</span>` : esc(s.A);
   return `<div class="card ${kind} ${anim}" ${kind === 'top' ? `data-song="${s.i}"` : 'aria-hidden="true"'}>
     ${kind === 'top' ? '<span class="tint hit"></span><span class="tint miss"></span><span class="stamp hit" data-no-tx>HIT</span><span class="stamp miss" data-no-tx>MISS</span>' : ''}
     <div class="card-song">
       <div class="cv">${img ? `<img src="${img}" alt="" draggable="false">` : ''}<span class="eq"><i></i><i></i><i></i><i></i></span></div>
       <div class="info"><div class="t">${title}</div><div class="a">${artist}</div></div>
     </div>
-    <div class="claim"><span>${claimHtml(c)}</span></div>
+    <div class="claim"><span class="claim-q">${tx('Stimmt das?')}</span><span class="cs">${claimSentence(c)}</span></div>
   </div>`;
 }
 function renderCard(c) {
@@ -471,8 +473,13 @@ function endGame() {
     LS.set('daily.' + G.day, res);
     const dl = LS.get('dailyLog', {}); dl[G.day] = G.score; LS.set('dailyLog', dl);
   }
-  recordStats(G);
-  const fresh = checkAch(G);
+  // Nochmal gespielte Tages-Challenge zählt nirgends: keine Statistik, keine Erfolge, kein Rekord, keine Bestenliste
+  if (!G.late) recordStats(G);
+  const fresh = G.late ? [] : checkAch(G);
+  renderEnd(value, best, isBest, fresh);
+}
+// Ergebnis-Seite – nach einer Runde oder für die schon gespielte Tages-Challenge (nur die gespeicherten Zahlen, ohne Karten)
+function renderEnd(value, best, isBest, fresh = []) {
   $('#endMode').textContent = modeLabel(G);
   $('#endKicker').textContent = G.mode === 'sd' ? tx('Richtig in Folge') : G.mode === 'zen' ? tx('Richtig von {n}', { n: ZEN_CARDS }) : tx('Deine Punkte');
   window.countUp ? countUp($('#endScore'), value, fmtN) : $('#endScore').textContent = fmtN(value);
@@ -481,11 +488,14 @@ function endGame() {
   const avg = G.log.length ? G.log.reduce((a, l) => a + l.ms, 0) / G.log.length / 1000 : 0;
   $('#endStats').innerHTML = [
     `<span><b>${G.right}</b> ${tx('richtig')}</span>`, `<span><b>${G.wrong}</b> ${tx('falsch')}</span>`,
-    `<span>🔥 <b>${G.bestStreak}</b> ${tx('beste Serie')}</span>`, `<span>⏱ <b>${avg.toLocaleString(LOC(), { maximumFractionDigits: 1 })} s</b> ${tx('pro Karte')}</span>`,
+    `<span>🔥 <b>${G.bestStreak}</b> ${tx('beste Serie')}</span>`,
+    ...(G.log.length ? [`<span>⏱ <b>${avg.toLocaleString(LOC(), { maximumFractionDigits: 1 })} s</b> ${tx('pro Karte')}</span>`] : []),   // gespeichertes Ergebnis: keine Zeiten
   ].join('');
   const note = G.daily ? (G.late ? tx('Nachgespielt – zählt nicht für die Bestenliste.') : tx('Die nächste Challenge gibt es morgen.')) : '';
   $('#endNote').textContent = note; $('#endNote').classList.toggle('hidden', !note);
-  $('#againBtn').classList.toggle('hidden', G.daily);
+  // Tages-Challenge: „Nochmal spielen (zählt nicht)“ – sonst „Nochmal“ im gewählten Modus
+  $('#againTxt').textContent = G.daily ? tx('Nochmal spielen (zählt nicht)') : tx('Nochmal');
+  for (const el of [$('#end .list-head'), $('#endList')]) el.classList.toggle('hidden', !G.log.length);
   endFilter = G.wrong ? 'wrong' : 'all';
   renderEndList();
   show('end');
@@ -507,6 +517,15 @@ function renderEndList() {
   }).join('') : `<div class="cell muted">${tx('Keine Fehler – stark!')}</div>`;
   renderPlaying();
 }
+/** Schon gespielte Tages-Challenge: erst das Ergebnis zeigen (wie in der iPhone-App), nochmal spielen geht von dort */
+function showDailyResult(d) {
+  const r = LS.get('daily.' + d); if (!r) return;
+  G = { mode: '60s', diff: 'normal', daily: true, day: d, late: false, score: r.score || 0, right: r.right || 0, wrong: r.wrong || 0,
+    bestStreak: r.streak || 0, row: String(r.row || ''), log: [], queue: [], over: true, ended: true };
+  renderEnd(G.score, LS.get(bestKey('60s', 'normal'), 0), false);
+  $('#endScore').textContent = fmtN(G.score);
+  $('#endSub').textContent = r.done ? '' : tx('Heute abgebrochen');
+}
 function streakTxt(n) { return n === 1 ? tx('1 Tag in Folge') : tx('{n} Tage in Folge', { n }); }
 function dailyStreak() {
   const dl = LS.get('dailyLog', {}); let d = today(), n = 0;
@@ -515,7 +534,8 @@ function dailyStreak() {
   return n;
 }
 function shareText() {
-  const row = G.log.slice(0, 40).map(l => l.ok ? '🟩' : '🟥').join('') + (G.log.length > 40 ? '…' : '');
+  const oks = G.log.length ? G.log.map(l => l.ok) : [...(G.row || '')].map(x => x === '1');   // gespeichertes Ergebnis: Reihe aus „row“
+  const row = oks.slice(0, 40).map(ok => ok ? '🟩' : '🟥').join('') + (oks.length > 40 ? '…' : '');
   const head = G.daily ? `Hit or Miss #${dayNo(G.day)} 🎯` : `Hit or Miss 🎯 ${modeLabel(G)}`;
   const main = G.mode === 'sd' ? tx('{n} richtig in Folge', { n: G.right }) : G.mode === 'zen' ? tx('{n} von {m} richtig', { n: G.right, m: ZEN_CARDS }) : `${tx('{n} Punkte', { n: fmtN(G.score) })} · ✅ ${G.right} ❌ ${G.wrong} · 🔥 ${G.bestStreak}`;
   return `${head}\n${main}\n${row}\n${SITE}`;
@@ -626,16 +646,17 @@ function renderHome() {
   $('#demoClaim').textContent = tx('hat über {n} Streams bei Spotify', { n: tx('{n} Mrd.', { n: 5 }) });
   const d = today(), res = LS.get('daily.' + d), st = dailyStreak();
   $('#dailyTitle').textContent = tx('Tägliche Challenge #{n}', { n: dayNo(d) });
-  $('#dailySub').textContent = res ? (res.done ? tx('Heute: {n} Punkte', { n: fmtN(res.score) }) : tx('Heute abgebrochen')) + (st ? ' · 🔥 ' + streakTxt(st) : '') + ' · ' + tx('nochmal spielen (zählt nicht)')
+  $('#dailySub').textContent = res ? (res.done ? tx('Heute: {n} Punkte', { n: fmtN(res.score) }) : tx('Heute abgebrochen')) + (st ? ' · 🔥 ' + streakTxt(st) : '')
     : tx('Heute für alle dieselben Behauptungen') + (st ? ' · 🔥 ' + streakTxt(st) : '');
   $('#dailyBtn').classList.toggle('done', !!res);
 }
 let toastT = 0;
 function toast(msg, ms = 3500) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), ms); }
 // Rückfrage im Stil des Spiels statt confirm()
-function ask(text, okLabel, danger = false) {
+function ask(text, okLabel, danger = false, { title = '', no = tx('Abbrechen') } = {}) {
   const d = $('#askDlg');
-  $('#askText').textContent = text; $('#askOk').textContent = okLabel; $('#askOk').classList.toggle('danger', danger);
+  $('#askTitle').textContent = title; $('#askTitle').classList.toggle('hidden', !title);
+  $('#askText').textContent = text; $('#askOk').textContent = okLabel; $('#askOk').classList.toggle('danger', danger); $('#askNo').textContent = no;
   return new Promise(res => {
     const done = v => { d.onclose = null; if (d.open) d.close(); res(v); };
     $('#askOk').onclick = () => done(true); $('#askNo').onclick = () => done(false);
@@ -708,8 +729,8 @@ async function renderChanges() {
 $('#setDiff').onclick = e => { const b = e.target.closest('button'); if (b) { opt.diff = b.dataset.v; LS.set('diff', opt.diff); renderHome(); } };
 $('#setMode').onclick = e => { const b = e.target.closest('button'); if (b) { opt.mode = b.dataset.v; LS.set('mode', opt.mode); renderHome(); } };
 $('#startBtn').onclick = () => startGame(false);
-$('#dailyBtn').onclick = () => startGame(true);
-$('#againBtn').onclick = () => { G = null; startGame(false); };
+$('#dailyBtn').onclick = () => LS.get('daily.' + today()) ? showDailyResult(today()) : startGame(true);
+$('#againBtn').onclick = () => { const daily = !!G?.daily; G = null; startGame(daily); };
 $('#btnHit').onclick = () => answer(true);
 $('#btnMiss').onclick = () => answer(false);
 $('#shareBtn').onclick = shareResult;
@@ -724,8 +745,12 @@ const goHome = () => { stopAudio(); cancelAnimationFrame(raf); if (G && !G.ended
 async function leave() {
   if (G && !G.ended && !$('#game').classList.contains('hidden')) {
     const dailyRun = G.daily && !G.late;
-    if (!(await ask(dailyRun ? tx('Tägliche Challenge beenden? Sie zählt dann mit dem jetzigen Stand.') : tx('Runde abbrechen? Sie wird nicht gewertet.'), tx('Beenden'), true))) return;
-    if (dailyRun) { G.over = true; return endGame(); }
+    // immer erst fragen – auch während 3-2-1 (eine gezählte Tages-Challenge gilt ab dem Start als gespielt)
+    const g = G;
+    if (!(await ask(dailyRun ? tx('Die Challenge zählt dann mit dem jetzigen Stand.') : tx('Sie wird nicht gewertet.'), tx('Beenden'), true,
+      { title: tx('Runde beenden?'), no: tx('Weiterspielen') }))) return;
+    if (G !== g || G.ended) return;
+    if (dailyRun) { G.over = true; cancelAnimationFrame(raf); return endGame(); }
   }
   goHome();
 }
@@ -757,9 +782,10 @@ self.liveLang = () => {
   if (sheet.open) { renderSettings(); goPage($('#sheetSettings .page.active')?.dataset.page || 'main'); }
   if (G && !$('#game').classList.contains('hidden')) {
     renderHud();
-    const el = $('#deck .card.top:not(.fly) .claim span'); if (el && G.cur) el.innerHTML = claimHtml(G.cur);
-    const un = $('#deck .card.under .claim span'); if (un && G.queue[0]) un.innerHTML = claimHtml(G.queue[0]);   // auch die Karte darunter
-    $$('#deck .card .qm').forEach(q => { if (q.textContent !== '? ? ?') q.textContent = tx('Wer ist das?'); });
+    const el = $('#deck .card.top:not(.fly) .claim .cs'); if (el && G.cur) el.innerHTML = claimSentence(G.cur);
+    const un = $('#deck .card.under .claim .cs'); if (un && G.queue[0]) un.innerHTML = claimSentence(G.queue[0]);   // auch die Karte darunter
+    $$('#deck .card .claim-q').forEach(q => { q.textContent = tx('Stimmt das?'); });
+    $$('#deck .card .qm').forEach(q => { q.textContent = q.dataset.q === 't' ? tx('Welcher Song?') : tx('Wer ist das?'); });
     fitClaims();
   }
   if (G && !$('#end').classList.contains('hidden')) renderEndList();

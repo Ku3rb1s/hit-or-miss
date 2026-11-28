@@ -220,5 +220,14 @@
     "Challenge-Archiv": "Archives des défis",
     "Die letzten 30 Tage. Verpasste kannst du nachspielen – sie zählen nicht zur Serie.": "Les 30 derniers jours. Tu peux rejouer ceux que tu as manqués – ils ne comptent pas pour ta série.",
     "noch nicht gespielt": "pas encore joué",
+    // Karte „Stimmt das?“, Ergebnis der Tages-Challenge, Rückfrage beim Beenden (wie die iPhone-App)
+    "Stimmt das?": "Vrai ou faux ?",
+    "Dieser Song": "Ce titre",
+    "Welcher Song?": "Quel titre ?",
+    "Nochmal spielen (zählt nicht)": "Rejouer (ne compte pas)",
+    "Runde beenden?": "Terminer la partie ?",
+    "Weiterspielen": "Continuer",
+    "Die Challenge zählt dann mit dem jetzigen Stand.": "Le défi comptera avec ton score actuel.",
+    "Sie wird nicht gewertet.": "Elle ne sera pas comptée.",
   }
 };

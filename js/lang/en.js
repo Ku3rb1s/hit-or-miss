@@ -220,5 +220,14 @@
     "Challenge-Archiv": "Challenge archive",
     "Die letzten 30 Tage. Verpasste kannst du nachspielen – sie zählen nicht zur Serie.": "The last 30 days. You can replay the ones you missed – they don’t count toward your streak.",
     "noch nicht gespielt": "not played yet",
+    // Karte „Stimmt das?“, Ergebnis der Tages-Challenge, Rückfrage beim Beenden (wie die iPhone-App)
+    "Stimmt das?": "True or not?",
+    "Dieser Song": "This song",
+    "Welcher Song?": "Which song?",
+    "Nochmal spielen (zählt nicht)": "Play again (doesn’t count)",
+    "Runde beenden?": "End round?",
+    "Weiterspielen": "Keep playing",
+    "Die Challenge zählt dann mit dem jetzigen Stand.": "The challenge will count with your current score.",
+    "Sie wird nicht gewertet.": "It won’t be counted.",
   }
 };

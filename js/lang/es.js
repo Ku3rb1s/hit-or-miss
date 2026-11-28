@@ -220,5 +220,14 @@
     "Challenge-Archiv": "Archivo de retos",
     "Die letzten 30 Tage. Verpasste kannst du nachspielen – sie zählen nicht zur Serie.": "Los últimos 30 días. Puedes jugar los que te perdiste; no cuentan para tu racha.",
     "noch nicht gespielt": "aún sin jugar",
+    // Karte „Stimmt das?“, Ergebnis der Tages-Challenge, Rückfrage beim Beenden (wie die iPhone-App)
+    "Stimmt das?": "¿Cierto o no?",
+    "Dieser Song": "Esta canción",
+    "Welcher Song?": "¿Qué canción?",
+    "Nochmal spielen (zählt nicht)": "Jugar otra vez (no cuenta)",
+    "Runde beenden?": "¿Terminar la ronda?",
+    "Weiterspielen": "Seguir jugando",
+    "Die Challenge zählt dann mit dem jetzigen Stand.": "El reto contará con tu puntuación actual.",
+    "Sie wird nicht gewertet.": "No se contará.",
   }
 };
