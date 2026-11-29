@@ -2,7 +2,7 @@
    Ein Song läuft, dazu eine Behauptung (js/claims.js). Wisch nach rechts = stimmt (Hit), nach links = stimmt nicht (Miss).
    Modi: 60 Sekunden (Fehler kosten 3 s), Sudden Death (5 s pro Karte, ein Fehler beendet die Runde), Entspannt (ohne Zeit, 20 Karten),
    Tägliche Challenge (60 Sekunden, gleiche Karten für alle am selben Tag – Tag nach deutscher Zeit). Konzept: KONZEPT.md */
-const APP_VERSION = '1.0.31', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.0.32', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 // Eigene Version für data/tracks.json – nur erhöhen, wenn sich die Songdaten geändert haben (scripts/build-data.js)
 const DATA_V = 'd8';
 const $ = s => document.querySelector(s);
@@ -204,11 +204,11 @@ function nextCard() {
   return c;
 }
 
-async function startGame(daily = false) {
+async function startGame(daily = false, forDay = null) {
   if (G && !G.ended) return;
   unlockAudio();   // muss direkt im Tipp passieren (iPhone)
   $('#loading').classList.remove('hidden');
-  const day = today();
+  const day = forDay || today();   // „Nochmal spielen“ nach Mitternacht: derselbe Tag wie eben (zählt nicht)
   const [dataOk, cards] = await Promise.all([loadData().then(() => true, () => false), daily ? loadDaily(day) : null]);
   $('#loading').classList.add('hidden');
   if (!dataOk && !cards) return toast(tx('Die Songliste konnte nicht geladen werden.'));
@@ -553,7 +553,7 @@ async function shareResult() {
 function recordStats(g) {
   const st = LS.get('stats', { games: 0, right: 0, wrong: 0, best: 0, streak: 0, sd: 0, types: {} });
   st.games++; st.right += g.right; st.wrong += g.wrong; st.streak = Math.max(st.streak, g.bestStreak);
-  if (g.mode === '60s') st.best = Math.max(st.best, g.score); else st.sd = Math.max(st.sd || 0, g.right);
+  if (g.mode === '60s') st.best = Math.max(st.best, g.score); else if (g.mode === 'sd') st.sd = Math.max(st.sd || 0, g.right);
   st.types ||= {};
   for (const l of g.log) { const t = (st.types[l.c.k] ||= [0, 0]); t[1]++; if (l.ok) t[0]++; }
   LS.set('stats', st);
@@ -730,7 +730,7 @@ $('#setDiff').onclick = e => { const b = e.target.closest('button'); if (b) { op
 $('#setMode').onclick = e => { const b = e.target.closest('button'); if (b) { opt.mode = b.dataset.v; LS.set('mode', opt.mode); renderHome(); } };
 $('#startBtn').onclick = () => startGame(false);
 $('#dailyBtn').onclick = () => LS.get('daily.' + today()) ? showDailyResult(today()) : startGame(true);
-$('#againBtn').onclick = () => { const daily = !!G?.daily; G = null; startGame(daily); };
+$('#againBtn').onclick = () => { const daily = !!G?.daily, day = G?.day; G = null; startGame(daily, daily ? day : null); };
 $('#btnHit').onclick = () => answer(true);
 $('#btnMiss').onclick = () => answer(false);
 $('#shareBtn').onclick = shareResult;
@@ -790,8 +790,18 @@ self.liveLang = () => {
   }
   if (G && !$('#end').classList.contains('hidden')) renderEndList();
 };
+
+// Tab/App im Hintergrund (Anruf, Sperrbildschirm): Uhr anhalten – Unterbrechungen kosten keine Zeit
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = performance.now(); return; }
+  if (!hiddenAt || !G) { hiddenAt = 0; return; }
+  const d = performance.now() - hiddenAt; hiddenAt = 0;
+  if (G.tEnd) G.tEnd += d; if (G.cardStart) G.cardStart += d;
+});
 document.addEventListener('keydown', e => {
   if ($('#game').classList.contains('hidden') || sheet.open || $('#askDlg').open || e.target.matches?.('input,select,textarea')) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;   // gehaltene Taste beantwortet nicht mehrere Karten
   if (e.key === 'ArrowLeft') { e.preventDefault(); answer(false); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); answer(true); }
   else if (e.key === 'm' || e.key === 'M') { opt.muted = !opt.muted; applyVol(); }

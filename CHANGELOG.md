@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.0.32 – 29.11.2026
+- Uhr hält an, wenn der Tab im Hintergrund ist; gehaltene Pfeiltaste beantwortet nicht mehrere Karten; „Nochmal spielen“ nach Mitternacht bleibt beim selben Tag; Entspannt zählt nicht mehr als Sudden-Death-Rekord
+
 ## 1.0.31 – 28.11.2026
 - Karte klarer: „Stimmt das?“ über der Behauptung, die Behauptung als ganzer Satz („Dieser Song heißt …“), „Welcher Song?“ statt „? ? ?“
 - Schon gespielte Tägliche Challenge zeigt zuerst dein Ergebnis – „Nochmal spielen“ zählt nirgends (keine Statistik, Erfolge oder Rekorde)
