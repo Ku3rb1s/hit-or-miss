@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.0.33 – 30.11.2026
+- 16 Erscheinungsjahre korrigiert, die von Best-of-Alben oder späten Soundtrack-Ausgaben kamen (z. B. „Summer Nights“ 1978, „Endless Love“ 1981)
+
 ## 1.0.32 – 29.11.2026
 - Uhr hält an, wenn der Tab im Hintergrund ist; gehaltene Pfeiltaste beantwortet nicht mehrere Karten; „Nochmal spielen“ nach Mitternacht bleibt beim selben Tag; Entspannt zählt nicht mehr als Sudden-Death-Rekord
 
