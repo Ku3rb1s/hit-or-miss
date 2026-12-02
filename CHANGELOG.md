@@ -1,5 +1,9 @@
 # Neuerungen
 
+## 1.0.34 – 02.12.2026
+- Tages-Challenge: die Serie zählt ab dem Start (auch bei Abbruch oder Neuladen)
+- Die Uhr steht, solange „Runde beenden?“ offen ist
+
 ## 1.0.33 – 30.11.2026
 - 16 Erscheinungsjahre korrigiert, die von Best-of-Alben oder späten Soundtrack-Ausgaben kamen (z. B. „Summer Nights“ 1978, „Endless Love“ 1981)
 
