@@ -137,22 +137,24 @@ function load(p, s) {
 }
 // Ausschnitt der nächsten Karte vorladen (im Player, der gerade nicht spielt)
 function preloadNext(s) { if (!s) return; const p = players.find(x => x !== active); if (p._id !== s.i) load(p, s).catch(() => {}); }
+let playGen = 0;   // stopAudio() zählt hoch – ein noch ladender Ausschnitt spielt danach nicht mehr los (Ende der Runde, Verlassen)
 async function playSong(s, retry = true) {
+  const gen = playGen;
   for (const p of players) if (p._id !== s.i) p.pause();
   const p = players.find(x => x._id === s.i) || players.find(x => x !== active);
   active = p;
   try {
     await load(p, s);
-    if (active !== p || p._id !== s.i) return;
+    if (active !== p || p._id !== s.i || gen !== playGen) return;
     applyVol();
     if (p.currentTime > 0.5 && !G?.over) p.currentTime = 0;
     await p.play();
   } catch (e) {
     if (e?.name === 'AbortError' || active !== p) return;
-    if (retry && e?.name !== 'NotAllowedError') { previews.delete(s.i); p._url = null; return playSong(s, false); }
+    if (retry && e?.name !== 'NotAllowedError' && gen === playGen) { previews.delete(s.i); p._url = null; return playSong(s, false); }
   }
 }
-function stopAudio() { for (const p of players) p.pause(); renderPlaying(); }
+function stopAudio() { playGen++; for (const p of players) p.pause(); renderPlaying(); }
 function renderPlaying() {
   const on = !active.paused && active._id;
   $$('[data-song]').forEach(el => el.classList.toggle('playing', !!on && +el.dataset.song === active._id));
