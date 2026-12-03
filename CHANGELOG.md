@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.0.35 – 03.12.2026
+- Jahr korrigiert: „Heads High“ (Mr. Vegas) 1998 und „Ring The Alarm“ (Tenor Saw) 1985 statt 1900
+
 ## 1.0.34 – 02.12.2026
 - Tages-Challenge: die Serie zählt ab dem Start (auch bei Abbruch oder Neuladen)
 - Die Uhr steht, solange „Runde beenden?“ offen ist
